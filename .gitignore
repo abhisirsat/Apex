@@ -1,0 +1,23 @@
+# ── apex-core (Worker Node) ───────────────────
+.env
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.pytest_cache/
+/tmp/apex_captures/
+*.pt            # YOLO model weights (download on deploy)
+.code-review-graph/
+
+# ── apex-ui (Command Node) ────────────────────
+apex-ui/node_modules/
+apex-ui/dist/
+apex-ui/.env
+apex-ui/.env.local
+
+# ── IDE / OS ──────────────────────────────────
+.vscode/
+.idea/
+*.DS_Store
+Thumbs.db

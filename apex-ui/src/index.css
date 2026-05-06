@@ -1,0 +1,637 @@
+/* ════════════════════════════════════════════════════════════════
+   APEX Platform — Global Design System
+   Dark-mode OSINT surveillance aesthetic
+   ════════════════════════════════════════════════════════════════ */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+@import 'mapbox-gl/dist/mapbox-gl.css';
+
+/* ── Tokens ──────────────────────────────────────────────────── */
+:root {
+  --bg-void:       #050709;
+  --bg-deep:       #0a0d12;
+  --bg-panel:      #0e1218;
+  --bg-card:       #131820;
+  --bg-hover:      #1a2130;
+
+  --border:        rgba(255,255,255,0.06);
+  --border-active: rgba(0,209,255,0.3);
+
+  --accent-cyan:   #00d1ff;
+  --accent-green:  #00ff9d;
+  --accent-red:    #ff3b5c;
+  --accent-amber:  #ffb340;
+  --accent-purple: #9b6dff;
+
+  --text-primary:  #e8edf5;
+  --text-secondary:#8a95a8;
+  --text-muted:    #4a5568;
+
+  --glow-cyan:     0 0 20px rgba(0,209,255,0.15);
+  --glow-red:      0 0 20px rgba(255,59,92,0.25);
+  --glow-green:    0 0 20px rgba(0,255,157,0.15);
+
+  --radius-sm:     4px;
+  --radius-md:     8px;
+  --radius-lg:     12px;
+
+  --panel-w:       340px;
+  --header-h:      52px;
+  --font-mono:     'JetBrains Mono', monospace;
+  --font-sans:     'Inter', sans-serif;
+}
+
+/* ── Reset ───────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body, #root {
+  height: 100%;
+  background: var(--bg-void);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Scrollbar ───────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+
+/* ── Layout Shell ────────────────────────────────────────────── */
+.apex-shell {
+  display: grid;
+  grid-template-rows: var(--header-h) 1fr;
+  grid-template-columns: 1fr var(--panel-w);
+  height: 100vh;
+  width: 100vw;
+}
+
+/* ── Top Header Bar ──────────────────────────────────────────── */
+.apex-header {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 20px;
+  background: linear-gradient(90deg, var(--bg-deep) 0%, rgba(10,13,18,0.9) 100%);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(16px);
+  z-index: 100;
+}
+
+.apex-logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-cyan);
+  text-shadow: var(--glow-cyan);
+}
+
+.apex-logo-icon {
+  width: 28px;
+  height: 28px;
+  border: 1.5px solid var(--accent-cyan);
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--glow-cyan);
+  position: relative;
+}
+
+.apex-logo-icon::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border: 1px solid rgba(0,209,255,0.4);
+  border-radius: 2px;
+  animation: pulse-border 2s ease-in-out infinite;
+}
+
+@keyframes pulse-border {
+  0%, 100% { opacity: 0.4; transform: scale(1); }
+  50% { opacity: 1; transform: scale(0.9); }
+}
+
+.apex-header-spacer { flex: 1; }
+
+.apex-header-stats {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+}
+
+.apex-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+}
+
+.apex-stat-label {
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.apex-stat-value {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.apex-stat-value.cyan { color: var(--accent-cyan); }
+.apex-stat-value.green { color: var(--accent-green); }
+.apex-stat-value.red { color: var(--accent-red); }
+
+/* ── Worker Status Badge ─────────────────────────────────────── */
+.worker-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: all 0.3s ease;
+}
+
+.worker-badge.online {
+  background: rgba(0,255,157,0.1);
+  border: 1px solid rgba(0,255,157,0.3);
+  color: var(--accent-green);
+  box-shadow: var(--glow-green);
+}
+
+.worker-badge.offline {
+  background: rgba(255,59,92,0.1);
+  border: 1px solid rgba(255,59,92,0.3);
+  color: var(--accent-red);
+  box-shadow: var(--glow-red);
+  animation: offline-pulse 1s ease-in-out infinite;
+}
+
+.worker-badge.unknown {
+  background: rgba(255,179,64,0.08);
+  border: 1px solid rgba(255,179,64,0.2);
+  color: var(--accent-amber);
+}
+
+@keyframes offline-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+.badge-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.worker-badge.online .badge-dot {
+  animation: dot-ping 2s ease-in-out infinite;
+}
+
+@keyframes dot-ping {
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 currentColor; }
+  50% { opacity: 0.8; box-shadow: 0 0 0 4px transparent; }
+}
+
+/* ── Map Container ───────────────────────────────────────────── */
+.apex-map {
+  position: relative;
+  grid-row: 2;
+  grid-column: 1;
+  overflow: hidden;
+}
+
+.apex-map .mapboxgl-map {
+  width: 100%;
+  height: 100%;
+}
+
+/* ── Map Overlays ────────────────────────────────────────────── */
+.map-overlay {
+  position: absolute;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.map-overlay-tl {
+  top: 16px;
+  left: 16px;
+  pointer-events: all;
+}
+
+/* ── Offline Overlay ─────────────────────────────────────────── */
+.offline-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(5,7,9,0.85);
+  backdrop-filter: blur(4px);
+  z-index: 50;
+  gap: 12px;
+  animation: fadeIn 0.3s ease;
+}
+
+.offline-overlay-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--accent-red);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  text-shadow: var(--glow-red);
+}
+
+.offline-overlay-sub {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ── Side Panel ──────────────────────────────────────────────── */
+.apex-panel {
+  grid-row: 2;
+  grid-column: 2;
+  background: var(--bg-panel);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ── Panel Tabs ──────────────────────────────────────────────── */
+.panel-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.panel-tab {
+  flex: 1;
+  padding: 10px 4px;
+  text-align: center;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  cursor: pointer;
+  border: none;
+  background: none;
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s ease;
+}
+
+.panel-tab:hover { color: var(--text-secondary); }
+
+.panel-tab.active {
+  color: var(--accent-cyan);
+  border-bottom-color: var(--accent-cyan);
+}
+
+/* ── Panel Content ───────────────────────────────────────────── */
+.panel-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ── Detection Card ──────────────────────────────────────────── */
+.det-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transition: all 0.2s ease;
+  cursor: pointer;
+  animation: slideIn 0.3s ease;
+}
+
+.det-card:hover {
+  border-color: var(--border-active);
+  background: var(--bg-hover);
+  box-shadow: var(--glow-cyan);
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(10px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.det-plate {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--accent-cyan);
+  letter-spacing: 0.08em;
+  flex: 1;
+}
+
+.det-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.det-conf {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.det-conf.high { color: var(--accent-green); }
+.det-conf.med { color: var(--accent-amber); }
+.det-conf.low { color: var(--accent-red); }
+
+.det-time {
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+/* ── Motion Card ─────────────────────────────────────────────── */
+.motion-card {
+  background: var(--bg-card);
+  border: 1px solid rgba(255,179,64,0.15);
+  border-radius: var(--radius-md);
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  animation: slideIn 0.3s ease;
+}
+
+.motion-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(255,179,64,0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--accent-amber);
+}
+
+.motion-info { flex: 1; }
+.motion-cam { font-size: 11px; color: var(--text-secondary); font-family: var(--font-mono); }
+.motion-delta { font-size: 10px; color: var(--accent-amber); }
+
+/* ── Camera Popup ────────────────────────────────────────────── */
+.cam-popup {
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border-active) !important;
+  border-radius: var(--radius-md) !important;
+  color: var(--text-primary) !important;
+  box-shadow: var(--glow-cyan) !important;
+  padding: 0 !important;
+  font-family: var(--font-sans) !important;
+}
+
+.cam-popup .mapboxgl-popup-content {
+  background: transparent !important;
+  padding: 14px 16px !important;
+  border-radius: var(--radius-md) !important;
+}
+
+.cam-popup .mapboxgl-popup-tip { border-top-color: var(--border-active) !important; }
+
+.popup-ip {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--accent-cyan);
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.popup-status {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 8px;
+}
+
+.popup-status.active { color: var(--accent-green); }
+.popup-status.inactive { color: var(--accent-red); }
+.popup-status.unknown { color: var(--accent-amber); }
+
+.popup-action {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.popup-btn {
+  flex: 1;
+  padding: 5px 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-active);
+  background: rgba(0,209,255,0.08);
+  color: var(--accent-cyan);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.popup-btn:hover {
+  background: rgba(0,209,255,0.18);
+  box-shadow: var(--glow-cyan);
+}
+
+.popup-btn.danger {
+  border-color: rgba(255,59,92,0.3);
+  background: rgba(255,59,92,0.08);
+  color: var(--accent-red);
+}
+
+.popup-btn.danger:hover {
+  background: rgba(255,59,92,0.18);
+}
+
+/* ── Feed Viewer (Lazy RTSP) ─────────────────────────────────── */
+.feed-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(5,7,9,0.92);
+  backdrop-filter: blur(8px);
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fadeIn 0.2s ease;
+}
+
+.feed-modal {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-active);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  width: 680px;
+  max-width: 90vw;
+  box-shadow: 0 0 60px rgba(0,209,255,0.1);
+}
+
+.feed-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.feed-title {
+  font-family: var(--font-mono);
+  color: var(--accent-cyan);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.feed-close {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: 4px;
+  border-radius: var(--radius-sm);
+  transition: color 0.2s;
+}
+
+.feed-close:hover { color: var(--accent-red); }
+
+.feed-placeholder {
+  aspect-ratio: 16/9;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--text-muted);
+}
+
+.feed-scan-line {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
+  animation: scan 2s linear infinite;
+}
+
+@keyframes scan {
+  0% { top: 0; opacity: 1; }
+  100% { top: 100%; opacity: 0; }
+}
+
+/* ── Mapbox Camera Marker ─────────────────────────────────────── */
+.cam-marker {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.cam-marker:hover { transform: scale(1.5); }
+.cam-marker.active { background: var(--accent-green); border-color: var(--accent-green); box-shadow: 0 0 8px var(--accent-green); }
+.cam-marker.inactive { background: rgba(255,59,92,0.4); border-color: var(--accent-red); }
+.cam-marker.unknown { background: rgba(255,179,64,0.4); border-color: var(--accent-amber); }
+.cam-marker.motion { animation: motion-ring 0.6s ease-out; }
+
+@keyframes motion-ring {
+  0% { box-shadow: 0 0 0 0 rgba(255,179,64,0.8); }
+  100% { box-shadow: 0 0 0 16px rgba(255,179,64,0); }
+}
+
+/* ── Section Header ──────────────────────────────────────────── */
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0 4px;
+}
+
+.section-title {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.section-count {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--accent-cyan);
+}
+
+/* ── Empty State ─────────────────────────────────────────────── */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 40px 0;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.empty-icon { opacity: 0.3; }
+
+/* ── Watchman Controls ───────────────────────────────────────── */
+.watchman-status {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wm-bar-bg {
+  height: 4px;
+  background: rgba(255,255,255,0.05);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.wm-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple));
+  border-radius: 2px;
+  transition: width 0.4s ease;
+}
